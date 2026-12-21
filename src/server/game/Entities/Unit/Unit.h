@@ -1205,6 +1205,7 @@ public:
     uint32 GetUnitMeleeSkill(Unit const* target = nullptr) const { return (target ? getLevelForTarget(target) : GetLevel()) * 5; }
     uint32 GetDefenseSkillValue(Unit const* target = nullptr) const;
     uint32 GetWeaponSkillValue(WeaponAttackType attType, Unit const* target = nullptr) const;
+    void ReduceSkillForLevelForTarget(uint32& value, Unit const* target) const;
 
     // Resistances methods
     int32 GetMechanicResistChance(SpellInfo const* spell);

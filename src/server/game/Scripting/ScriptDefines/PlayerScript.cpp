@@ -1015,6 +1015,18 @@ void ScriptMgr::OnPlayerGetQuestMinLevel(Player const* player, Quest const* ques
         script->OnPlayerGetQuestMinLevel(player, quest, minLevel));
 }
 
+void ScriptMgr::OnPlayerGetLevelForTarget(Player const* player, WorldObject const* target, uint8& level)
+{
+    CALL_ENABLED_HOOKS(PlayerScript, PLAYERHOOK_ON_GET_LEVEL_FOR_TARGET,
+        script->OnPlayerGetLevelForTarget(player, target, level));
+}
+
+void ScriptMgr::OnPlayerApplyItemArmorBefore(Player* player, ItemTemplate const* proto, uint8 slot, bool apply, uint32& armor)
+{
+    CALL_ENABLED_HOOKS(PlayerScript, PLAYERHOOK_ON_APPLY_ITEM_ARMOR_BEFORE,
+        script->OnPlayerApplyItemArmorBefore(player, proto, slot, apply, armor));
+}
+
 PlayerScript::PlayerScript(char const* name, std::vector<uint16> enabledHooks)
     : ScriptObject(name, PLAYERHOOK_END)
 {

@@ -2514,6 +2514,14 @@ void Player::GiveXP(uint32 xp, Unit* victim, float group_rate, bool isLFGReward)
     SetUInt32Value(PLAYER_XP, newXP);
 }
 
+uint8 Player::getLevelForTarget(WorldObject const* target) const
+{
+    uint8 level = GetLevel();
+    if (target)
+        sScriptMgr->OnPlayerGetLevelForTarget(this, target, level);
+    return level;
+}
+
 // Update player to next level
 // Current player experience not update (must be update by caller)
 void Player::GiveLevel(uint8 level)
@@ -7125,6 +7133,8 @@ void Player::_ApplyItemBonuses(ItemTemplate const* proto, uint8 slot, bool apply
     }
     else if (armor && proto->ArmorDamageModifier)
         armor -= uint32(proto->ArmorDamageModifier);
+
+    sScriptMgr->OnPlayerApplyItemArmorBefore(this, proto, slot, apply, armor);
 
     if (armor)
     {

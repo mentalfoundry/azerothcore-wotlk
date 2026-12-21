@@ -3122,7 +3122,9 @@ uint8 Creature::getLevelForTarget(WorldObject const* target) const
     if (!isWorldBoss() || !target->ToUnit())
         return Unit::getLevelForTarget(target);
 
-    uint16 level = target->ToUnit()->GetLevel() + sWorld->getIntConfig(CONFIG_WORLD_BOSS_LEVEL_DIFF);
+    // Players may have a scripted level for this boss (Player::getLevelForTarget); never ask another creature (would recurse between world bosses)
+    Unit const* targetUnit = target->ToUnit();
+    uint16 level = (targetUnit->IsPlayer() ? targetUnit->getLevelForTarget(this) : targetUnit->GetLevel()) + sWorld->getIntConfig(CONFIG_WORLD_BOSS_LEVEL_DIFF);
     if (level < 1)
         return 1;
     if (level > 255)

@@ -487,6 +487,8 @@ public: /* PlayerScript */
     void OnPlayerGetTrainerSpellState(Player const* player, uint32 trainerId, uint32 spellId, Trainer::SpellState& state);
     void OnPlayerAfterTrainSpell(Player* player, Creature* trainer, uint32 spellId);
     void OnPlayerGetQuestMinLevel(Player const* player, Quest const* quest, uint32& minLevel);
+    void OnPlayerGetLevelForTarget(Player const* player, WorldObject const* target, uint8& level);
+    void OnPlayerApplyItemArmorBefore(Player* player, ItemTemplate const* proto, uint8 slot, bool apply, uint32& armor);
 
     // Anti cheat
     void AnticheatSetCanFlybyServer(Player* player, bool apply);

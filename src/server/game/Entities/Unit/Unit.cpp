@@ -3584,6 +3584,7 @@ uint32 Unit::GetDefenseSkillValue(Unit const* target) const
                        ? ToPlayer()->GetMaxSkillValue(SKILL_DEFENSE)
                        : ToPlayer()->GetSkillValue(SKILL_DEFENSE);
         value += uint32(ToPlayer()->GetRatingBonusValue(CR_DEFENSE_SKILL));
+        ReduceSkillForLevelForTarget(value, target);
         return value;
     }
     else
@@ -3762,7 +3763,7 @@ uint32 Unit::GetWeaponSkillValue (WeaponAttackType attType, Unit const* target) 
             return 0;
 
         if (IsInFeralForm())
-            return GetMaxSkillValueForLevel();              // always maximized SKILL_FERAL_COMBAT in fact
+            return GetMaxSkillValueForLevel(target);        // always maximized SKILL_FERAL_COMBAT in fact
 
         // weapon skill or (unarmed for base attack)
         uint32 skill = SKILL_UNARMED;
@@ -3789,10 +3790,26 @@ uint32 Unit::GetWeaponSkillValue (WeaponAttackType attType, Unit const* target) 
             default:
                 break;
         }
+        ReduceSkillForLevelForTarget(value, target);
     }
     else
         value = GetUnitMeleeSkill(target);
     return value;
+}
+
+// Lowers a player's weapon/defense skill by the same 5 points per level as the skill cap
+// when a script makes the player's level for this target lower than its real level.
+void Unit::ReduceSkillForLevelForTarget(uint32& value, Unit const* target) const
+{
+    if (!target)
+        return;
+
+    uint8 const levelForTarget = getLevelForTarget(target);
+    if (levelForTarget >= GetLevel())
+        return;
+
+    uint32 const reduction = uint32(GetLevel() - levelForTarget) * 5;
+    value = value > reduction ? value - reduction : 0;
 }
 
 void Unit::_DeleteRemovedAuras()

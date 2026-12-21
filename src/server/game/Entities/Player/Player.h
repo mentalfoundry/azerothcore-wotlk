@@ -1187,6 +1187,9 @@ public:
     void GiveXP(uint32 xp, Unit* victim, float group_rate = 1.0f, bool isLFGReward = false);
     void GiveLevel(uint8 level);
 
+    // Level used by level-difference combat formulas against target (scripts may change it, see OnPlayerGetLevelForTarget)
+    uint8 getLevelForTarget(WorldObject const* target) const override;
+
     void InitStatsForLevel(bool reapplyMods = false);
 
     [[nodiscard]] bool HasActivePowerType(Powers power) override;

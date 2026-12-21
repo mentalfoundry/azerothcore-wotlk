@@ -27,6 +27,8 @@
 #include "AchievementMgr.h"
 #include "KillRewarder.h"
 
+class WorldObject;
+
 namespace Trainer
 {
     enum class SpellState : uint8;
@@ -237,6 +239,8 @@ enum PlayerHook
     PLAYERHOOK_ON_GET_TRAINER_SPELL_STATE,
     PLAYERHOOK_ON_AFTER_TRAIN_SPELL,
     PLAYERHOOK_ON_GET_QUEST_MIN_LEVEL,
+    PLAYERHOOK_ON_GET_LEVEL_FOR_TARGET,
+    PLAYERHOOK_ON_APPLY_ITEM_ARMOR_BEFORE,
     PLAYERHOOK_END
 };
 
@@ -984,6 +988,32 @@ public:
      * @param minLevel The quest's minimum level (Quest::GetMinLevel), to raise or lower for this player
      */
     virtual void OnPlayerGetQuestMinLevel(Player const* /*player*/, Quest const* /*quest*/, uint32& /*minLevel*/) {}
+
+    /**
+     * @brief This hook is called when the level a player has "as seen by" another object is needed
+     * (Player::getLevelForTarget), and can change it.
+     *
+     * Combat formulas that depend on the level difference (spell hit and resist, aggro range,
+     * weapon and defense skill caps, world boss level, armor reduction of spells) use this level.
+     *
+     * @param player Contains information about the Player
+     * @param target The object the level is being compared against
+     * @param level The player's level for this target (Player::GetLevel by default), to raise or lower
+     */
+    virtual void OnPlayerGetLevelForTarget(Player const* /*player*/, WorldObject const* /*target*/, uint8& /*level*/) {}
+
+    /**
+     * @brief This hook is called before the armor of an equipped item is applied to or removed from the player.
+     *
+     * Any change must be the same for apply and remove of the same item, or the player's armor will drift.
+     *
+     * @param player Contains information about the Player
+     * @param proto Contains information about the ItemTemplate
+     * @param slot The equipment slot
+     * @param apply True when the item's armor is being added, false when it is being removed
+     * @param armor The armor value about to be applied, can be changed
+     */
+    virtual void OnPlayerApplyItemArmorBefore(Player* /*player*/, ItemTemplate const* /*proto*/, uint8 /*slot*/, bool /*apply*/, uint32& /*armor*/) {}
 };
 
 #endif
