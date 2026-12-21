@@ -1,3 +1,48 @@
+# DazerothCore fork
+
+This is the server core for **DazerothCore**, a private World of Warcraft 3.3.5a (Wrath of the Lich King) server. The rest of this page, from the AzerothCore heading below, is the original AzerothCore README.
+
+## Branches
+
+The code is three layers on top of each other:
+
+| Layer | Comes from | Branch there |
+|---|---|---|
+| AzerothCore | [azerothcore/azerothcore-wotlk](https://github.com/azerothcore/azerothcore-wotlk) | `master` |
+| + core changes needed by Playerbots | [mod-playerbots/azerothcore-wotlk](https://github.com/mod-playerbots/azerothcore-wotlk) | `Playerbot` |
+| + DazerothCore changes | this repository | `dazerothcore` |
+
+This repository has two branches:
+
+- **`dazerothcore`**: what the DazerothCore server runs. It is `Playerbot` plus our own commits. All our changes go here.
+- **`Playerbot`**: an exact mirror of the Playerbots project's `Playerbot` branch. Never commit to it; it only moves forward when we take in their updates.
+
+To see exactly what we changed, compare the two branches: `git log Playerbot..dazerothcore`, or on GitHub, compare `Playerbot...dazerothcore`.
+
+Our changes so far:
+
+- Core hooks for [mod-timewalking](https://github.com/mentalfoundry/mod-timewalking): a hook to change the level a player counts as against a target (used by level-difference combat rules, weapon/defense skill and world boss level) and a hook to change item armor. Without a module using them, behaviour is unchanged.
+
+## Taking in upstream updates
+
+`upstream` is the remote for `mod-playerbots/azerothcore-wotlk`, `origin` is this repository.
+
+```bash
+git fetch upstream
+git checkout Playerbot
+git merge --ff-only upstream/Playerbot     # mirror only, never conflicts
+git push origin Playerbot
+git checkout dazerothcore
+git merge Playerbot                        # resolve any conflicts with our changes here
+git push origin dazerothcore
+```
+
+Then on the server: `update` (pulls `dazerothcore`), `build`, `restart`.
+
+Use merge, not rebase: the server pulls with `--ff-only`, which only works while `dazerothcore` history is never rewritten.
+
+---
+
 # ![logo](https://raw.githubusercontent.com/azerothcore/azerothcore.github.io/master/images/logo-github.png) AzerothCore
 
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](CODE_OF_CONDUCT.md)
